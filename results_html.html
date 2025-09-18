@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="results-container">
+    <h2>Ваши персональные рекомендации</h2>
+    
+    <div class="interview-summary">
+        <h3>Детали вашего путешествия:</h3>
+        <p><strong>Направление:</strong> {{ interview.destination }}</p>
+        <p><strong>Тип:</strong> {{ interview.travel_type }}</p>
+        <p><strong>Длительность:</strong> {{ interview.duration }}</p>
+        <p><strong>Бюджет:</strong> {{ interview.budget }}</p>
+        <p><strong>Сезон:</strong> {{ interview.season }}</p>
+    </div>
+
+    <div class="recommendations">
+        <h3>Рекомендуемые товары:</h3>
+        
+        {% for recommendation in recommendations %}
+        <div class="recommendation-card">
+            <h4>{{ recommendation.product }}</h4>
+            <p class="category">{{ recommendation.category }}</p>
+            <p class="description">{{ recommendation.description }}</p>
+            <p class="reason"><strong>Почему это важно:</strong> {{ recommendation.reason }}</p>
+            <span class="priority">Приоритет: {{ recommendation.priority }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a href="{{ url_for('interview') }}" class="btn">Пройти еще раз</a>
+</div>
+{% endblock %}

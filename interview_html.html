@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="interview-container">
+    <h2>Интервью для рекомендаций</h2>
+    <form id="interviewForm">
+        <div class="form-group">
+            <label>Куда вы планируете путешествовать?</label>
+            <input type="text" name="destination" required>
+        </div>
+
+        <div class="form-group">
+            <label>Тип путешествия:</label>
+            <select name="travel_type" required>
+                <option value="">Выберите тип</option>
+                <option value="beach">Пляжный отдых</option>
+                <option value="mountain">Горный туризм</option>
+                <option value="city">Городской туризм</option>
+                <option value="adventure">Приключенческий тур</option>
+                <option value="business">Деловая поездка</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Длительность поездки:</label>
+            <select name="duration" required>
+                <option value="">Выберите длительность</option>
+                <option value="weekend">Выходные (2-3 дня)</option>
+                <option value="week">Неделя (7-10 дней)</option>
+                <option value="long">Длительная (2+ недели)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Бюджет:</label>
+            <select name="budget" required>
+                <option value="">Выберите бюджет</option>
+                <option value="economy">Эконом</option>
+                <option value="comfort">Комфорт</option>
+                <option value="premium">Премиум</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Сезон:</label>
+            <select name="season" required>
+                <option value="">Выберите сезон</option>
+                <option value="spring">Весна</option>
+                <option value="summer">Лето</option>
+                <option value="autumn">Осень</option>
+                <option value="winter">Зима</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Планируемые активности:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="activities" value="hiking"> Пешие прогулки</label>
+                <label><input type="checkbox" name="activities" value="swimming"> Плавание</label>
+                <label><input type="checkbox" name="activities" value="sightseeing"> Осмотр достопримечательностей</label>
+                <label><input type="checkbox" name="activities" value="shopping"> Шоппинг</label>
+                <label><input type="checkbox" name="activities" value="photography"> Фотография</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Особые потребности:</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="special_needs" value="family"> Путешествие с детьми</label>
+                <label><input type="checkbox" name="special_needs" value="health"> Особые медицинские потребности</label>
+                <label><input type="checkbox" name="special_needs" value="diet"> Особые диетические потребности</label>
+                <label><input type="checkbox" name="special_needs" value="sports"> Спортивное оборудование</label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Получить рекомендации</button>
+    </form>
+
+    <div id="loading" style="display: none;">
+        <p>Анализируем ваши ответы...</p>
+    </div>
+</div>
+
+<script>
+document.getElementById('interviewForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {
+        destination: formData.get('destination'),
+        travel_type: formData.get('travel_type'),
+        duration: formData.get('duration'),
+        budget: formData.get('budget'),
+        season: formData.get('season'),
+        activities: [],
+        special_needs: []
+    };
+    
+    // Собираем checkbox значения
+    document.querySelectorAll('input[name="activities"]:checked').forEach(cb => {
+        data.activities.push(cb.value);
+    });
+    
+    document.querySelectorAll('input[name="special_needs"]:checked').forEach(cb => {
+        data.special_needs.push(cb.value);
+    });
+    
+    // Показываем загрузку
+    document.getElementById('loading').style.display = 'block';
+    
+    try {
+        const response = await fetch('/submit_interview', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            window.location.href = `/results/${result.interview_id}`;
+        } else {
+            alert('Ошибка: ' + result.error);
+        }
+    } catch (error) {
+        alert('Ошибка соединения');
+    } finally {
+        document.getElementById('loading').style.display = 'none';
+    }
+});
+</script>
+{% endblock %}
